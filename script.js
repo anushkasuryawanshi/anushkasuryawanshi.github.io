@@ -388,6 +388,75 @@ const projectData = {
       }
     ]
   },
+  aidapt: {
+    accent: "#0748a3",
+    index: "01 / Overview",
+    kicker: "AIDapt / iOS app concept",
+    title: "Coordinating local aid during disasters.",
+    paragraphs: [
+      "When a disaster disrupts everyday services, AIDapt gives neighbors one place to ask for urgent supplies, find skilled volunteers, and follow help through delivery.",
+      "I worked on the UI and UX for this iOS concept, developed to help an international client seek funding."
+    ],
+    discipline: "UI / UX Design",
+    meta: "Funding concept",
+    images: [
+      { templateId: "aidapt-overview", caption: "AIDapt home dashboard" },
+      {
+        templateId: "aidapt-request",
+        caption: "Meena’s item request",
+        copy: {
+          index: "02 / Core journey",
+          kicker: "Requesting supplies",
+          title: "From an urgent request to a confirmed delivery.",
+          paragraphs: [
+            "In the concept scenario, Meena needs insulin. She specifies the item, urgency, and delivery location before broadcasting her request.",
+            "James accepts the request. Meena can see who is coming, follow his route, and see when the request has been fulfilled."
+          ]
+        }
+      },
+      {
+        templateId: "aidapt-request-map",
+        editSlot: 4,
+        caption: "Volunteer view / Active Requests map",
+        copy: {
+          index: "03 / Active Requests map",
+          kicker: "Volunteer discovery",
+          title: "See where help is needed.",
+          paragraphs: [
+            "Volunteers can scan nearby requests in a drawer while keeping the map in view. Filters for food, medicine, and shelter help narrow the list to needs they can respond to.",
+            "After choosing a request, volunteers can preview the route and estimated travel time."
+          ]
+        }
+      },
+      {
+        templateId: "aidapt-mesh",
+        editSlot: 2,
+        caption: "Switching to Bluetooth Mesh Mode",
+        copy: {
+          index: "04 / Connectivity",
+          kicker: "Mesh Mode",
+          title: "Keeping neighbors connected during an outage.",
+          paragraphs: [
+            "The design explores using Bluetooth mesh to relay aid requests between nearby devices when internet access is disrupted. An activation message explains the change, and a dashboard indicator keeps the current mode visible."
+          ]
+        }
+      },
+      {
+        templateId: "aidapt-resources",
+        editSlot: 3,
+        caption: "Finding volunteers and supplies nearby",
+        copy: {
+          index: "05 / Local resources",
+          kicker: "Skills and supplies",
+          title: "See what help is available nearby.",
+          paragraphs: [
+            "The Skill Bank lets residents browse local volunteers by skill, with distance and reviews to help them choose whom to contact.",
+            "MarkAID Place gives people and local businesses a way to list essentials for free or for sale, with pickup and delivery options."
+          ]
+        }
+      }
+    ]
+  },
   walkway: {
     accent: "#2f8f79",
     kicker: "Spatial graphics / Leonor's Egeria",
@@ -593,7 +662,9 @@ function createProjectFigure(image, index, projectId = "") {
   figure.className = `project-modal__figure${index === 0 ? " project-modal__figure--hero" : ""}${projectId ? ` project-modal__figure--${projectId}-${index}` : ""}`;
   figure.dataset.index = index;
 
-  if (image.src) {
+  if (image.templateId) {
+    figure.append(document.getElementById(image.templateId).content.cloneNode(true));
+  } else if (image.src) {
     const img = document.createElement("img");
     img.src = image.src;
     img.alt = image.alt;
@@ -617,7 +688,7 @@ function createProjectFigure(image, index, projectId = "") {
 
 function getEditKey(projectId, index) {
   const image = activeProject?.images[index];
-  return `${projectId}:${image?.src || index}`;
+  return `${projectId}:${image?.src || (image?.editSlot ?? index)}`;
 }
 
 function saveTextEdits() {
@@ -649,7 +720,13 @@ function renderProjectText(project, copy = project, index = 0) {
   const savedCopy = activeProjectId ? textEdits[getEditKey(activeProjectId, index)] : null;
   const hideMeta = activeProjectId === "neoconda";
 
-  modalIndex.textContent = savedCopy?.index || copy.index || project.index || "01 / Overview";
+  const defaultIndex = copy.index || project.index || "01 / Overview";
+  const editSlot = project.images[index]?.editSlot;
+  const previousDefaultIndex = editSlot === undefined
+    ? defaultIndex
+    : defaultIndex.replace(/^\d+/, String(editSlot + 1).padStart(2, "0"));
+  const savedIndex = savedCopy?.index;
+  modalIndex.textContent = savedIndex && savedIndex !== previousDefaultIndex ? savedIndex : defaultIndex;
   modalKicker.textContent = savedCopy?.kicker || copy.kicker || project.kicker;
   modalTitle.textContent = savedCopy?.title || copy.title || project.title;
   modalDiscipline.textContent = savedCopy?.discipline || copy.discipline || project.discipline;
@@ -740,6 +817,7 @@ function openProject(projectId, trigger) {
   modalDiscipline.textContent = project.discipline;
   modalMeta.textContent = project.meta;
   modal.style.setProperty("--project-accent", project.accent);
+  modal.classList.toggle("project-modal--aidapt", projectId === "aidapt");
 
   modalImages.replaceChildren(...project.images.map((image, index) => createProjectFigure(image, index, projectId)));
   modalImages.classList.toggle("project-modal__images--short", project.images.length <= 2);

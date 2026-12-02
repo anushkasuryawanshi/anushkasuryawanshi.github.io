@@ -8,7 +8,7 @@
       name="description"
       content="Multidisciplinary design portfolio by Anushka Suryawanshi."
     />
-    <link rel="stylesheet" href="styles.css?v=41" />
+    <link rel="stylesheet" href="styles.css?v=47" />
   </head>
   <body>
     <nav class="top-nav" id="topNav" aria-label="Primary navigation">
@@ -51,6 +51,17 @@
             <div class="project-meta">
               <h3>Neoconda</h3>
               <p>Digital Design</p>
+            </div>
+          </a>
+
+          <a class="project-card" id="aidapt" href="#aidapt" data-project="aidapt" aria-label="View the AIDapt project">
+            <div class="aidapt-cover" aria-hidden="true">
+              <span>AIDapt</span>
+              <img src="assets/aidapt/dashboard.png" alt="" width="390" height="844" />
+            </div>
+            <div class="project-meta">
+              <h3>AIDapt</h3>
+              <p>UI / UX Design</p>
             </div>
           </a>
 
@@ -219,7 +230,86 @@
       </section>
     </div>
 
+    <template id="aidapt-overview">
+      <div class="aidapt-visual aidapt-overview">
+        <strong>AIDapt</strong>
+        <img class="aidapt-screen" src="assets/aidapt/dashboard.png" alt="Meena’s dashboard showing community updates, nearby requests, and ways to find help and supplies." width="390" height="844" />
+      </div>
+    </template>
+
+    <template id="aidapt-request">
+      <div class="aidapt-visual">
+        <ol class="aidapt-screens aidapt-screens--journey" tabindex="0" aria-label="Request sequence">
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/request-review.png" alt="The request review shows insulin, the urgency, and the delivery location." width="390" height="844" />
+            <span>Review request</span>
+          </li>
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/request-broadcast.png" alt="A confirmation that the request was broadcast." width="390" height="844" />
+            <span>Broadcast</span>
+          </li>
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/request-tracker.png" alt="The request tracker shows a verified volunteer en route and a route map." width="390" height="844" />
+            <span>Track delivery</span>
+          </li>
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/request-fulfilled.png" alt="A confirmation that the item request was fulfilled." width="390" height="844" />
+            <span>Confirm receipt</span>
+          </li>
+        </ol>
+      </div>
+    </template>
+
+    <template id="aidapt-mesh">
+      <div class="aidapt-visual">
+        <ol class="aidapt-screens" tabindex="0" aria-label="Mesh Mode states">
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/mesh-mode.png" alt="Mesh Mode activation message explaining that devices can connect to one another." width="390" height="844" />
+            <span>Activation notice</span>
+          </li>
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/mesh-mode-on.png" alt="The dashboard status now reads Mesh Mode On." width="390" height="844" />
+            <span>Dashboard status</span>
+          </li>
+        </ol>
+      </div>
+    </template>
+
+    <template id="aidapt-resources">
+      <div class="aidapt-visual">
+        <ul class="aidapt-screens" tabindex="0" aria-label="Local resource screens">
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/skill-bank.png" alt="Skill Bank lists local volunteers with their skills, distance, and reviews." width="393" height="852" />
+            <span>Skill Bank</span>
+          </li>
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/markaid-place.png" alt="MarkAID Place lists free and paid supplies with pickup and delivery options." width="390" height="844" />
+            <span>MarkAID Place</span>
+          </li>
+        </ul>
+      </div>
+    </template>
+
+    <template id="aidapt-request-map">
+      <div class="aidapt-visual">
+        <ol class="aidapt-screens aidapt-screens--map" tabindex="0" aria-label="Active Requests map sequence">
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/map-active-requests.png" alt="Map with the Active Requests drawer open, showing requests for infant food and first aid." width="390" height="844" />
+            <span>Browse requests</span>
+          </li>
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/map-filtered-requests.png" alt="The Medicine filter highlights a pin on the map and leaves one first-aid request in the drawer." width="390" height="844" />
+            <span>Filter by need</span>
+          </li>
+          <li>
+            <img class="aidapt-screen" src="assets/aidapt/map-route.png" alt="A yellow route connects the volunteer’s location to a request pin, with a 19-minute estimate." width="390" height="844" />
+            <span>Preview the route</span>
+          </li>
+        </ol>
+      </div>
+    </template>
+
     <script src="cursor.js?v=1"></script>
-    <script src="script.js?v=47"></script>
+    <script src="script.js?v=53"></script>
   </body>
 </html>
