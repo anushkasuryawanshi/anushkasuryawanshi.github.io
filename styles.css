@@ -57,7 +57,7 @@ img {
   align-items: center;
   gap: 20px;
   z-index: 1000;
-  color: var(--ink);
+  color: var(--white);
   padding: 0;
   font-size: 12px;
   line-height: 1;
@@ -1111,7 +1111,7 @@ body.light-mode .top-nav {
   font-size: 12px;
   white-space: nowrap;
 }
-.nav-edition-switch button,
+.nav-edition-switch a,
 .nav-edition-switch .edition-active {
   font: inherit;
   text-transform: uppercase;
@@ -1120,28 +1120,13 @@ body.light-mode .top-nav {
   border: 0;
   border-bottom: 1px solid transparent;
   padding: 0 0 3px;
-  opacity: .65;
+  opacity: .85;
 }
 .nav-edition-switch .edition-active,
-.nav-edition-switch button:hover,
-.nav-edition-switch button:focus-visible {
+.nav-edition-switch a:hover,
+.nav-edition-switch a:focus-visible {
   opacity: 1;
   border-bottom-color: currentColor;
-}
-#editorialEdition {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: #fff;
-  z-index: 10000;
-}
-#editorialEdition[hidden] {
-  display: none;
-}
-html.editorial-open, body.editorial-open {
-  overflow: hidden;
 }
 @media (max-width: 900px) {
   .top-nav {

@@ -4,7 +4,7 @@
 
 ### Website
 
-- Integrated the editorial archive (v40) and the existing design portfolio with a same-homepage edition switch, preserving the separate layouts and interactions.
+- Published separate design and editorial routes at `/design/` and `/editorial/`, preserving their layouts and interactions. The previous homepage and editorial HTML URL redirect to their respective routes.
 
 ## 2026-12-02
 
