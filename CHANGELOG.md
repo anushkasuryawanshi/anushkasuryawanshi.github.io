@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14
+
+### Website
+
+- Integrated the editorial archive (v40) and the existing design portfolio with a same-homepage edition switch, preserving the separate layouts and interactions.
+
 ## 2026-12-02
 
 ### Website

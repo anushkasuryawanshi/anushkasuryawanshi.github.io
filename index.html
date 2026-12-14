@@ -8,11 +8,16 @@
       name="description"
       content="Multidisciplinary design portfolio by Anushka Suryawanshi."
     />
-    <link rel="stylesheet" href="styles.css?v=47" />
+    <link rel="stylesheet" href="styles.css?v=48" />
   </head>
   <body>
     <nav class="top-nav" id="topNav" aria-label="Primary navigation">
       <a href="#hero" class="nav-brand">ANUSHKA SURYAWANSHI</a>
+      <div class="nav-edition-switch" role="group" aria-label="Portfolio edition">
+        <button type="button" id="openEditorial">Editorial</button>
+        <span aria-hidden="true">/</span>
+        <span class="edition-active" aria-current="true">Design</span>
+      </div>
       <div class="nav-links">
         <a href="#work">WORK</a>
         <a href="#about">INFO</a>
@@ -309,7 +314,9 @@
       </div>
     </template>
 
+    <iframe id="editorialEdition" title="Anushka Suryawanshi — Editorial portfolio" hidden></iframe>
     <script src="cursor.js?v=1"></script>
     <script src="script.js?v=53"></script>
+    <script src="portfolio-editions.js?v=1"></script>
   </body>
 </html>
