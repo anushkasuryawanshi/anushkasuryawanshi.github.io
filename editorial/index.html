@@ -104,6 +104,8 @@ html[data-wash] .foot{border-top-color:transparent;background-clip:padding-box}
 .wash-toggle{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-top:20px;font-size:12px;color:#625e59}
 @property --wash-spread{syntax:"<number>";inherits:true;initial-value:1}
 html[data-wash] main{touch-action:pan-y pinch-zoom}
+html[data-wash] body{-webkit-user-select:none;user-select:none}
+html[data-wash] :is(input,textarea,[contenteditable=true]){-webkit-user-select:text;user-select:text}
 .wash-hint{display:none;margin:0;font-size:12px;color:#625e59}
 html[data-wash] .wash-hint{display:block}
 .wash-toggle .swatch{display:inline-flex;align-items:center;width:26px;height:15px;padding:2px;border:1px solid #a39b95;border-radius:10px;background:#f3f1ee}
@@ -337,6 +339,7 @@ try {
     gesture = null;
     if (!event.isPrimary || event.button !== 0 || !root.hasAttribute('data-wash') ||
         event.target.closest(interactive)) return;
+    if (event.pointerType === 'mouse') event.preventDefault();
     gesture = {id: event.pointerId, x: event.clientX, y: event.clientY, brushed: false};
   });
   document.addEventListener('pointermove', event => {
@@ -347,7 +350,7 @@ try {
       gesture = null;
       return;
     }
-    if (Math.hypot(dx, dy) < 24 || event.target.closest(interactive) || window.getSelection()?.toString()) return;
+    if (Math.hypot(dx, dy) < 24 || event.target.closest(interactive)) return;
     if (!gesture.brushed) paint(gesture.x, gesture.y, true);
     paint(event.clientX, event.clientY, false);
     Object.assign(gesture, {x: event.clientX, y: event.clientY, brushed: true});
@@ -355,7 +358,7 @@ try {
   document.addEventListener('pointerup', event => {
     if (event.pointerId !== gesture?.id) return;
     if (!gesture.brushed && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) < 10 &&
-        !event.target.closest(interactive) && !window.getSelection()?.toString()) {
+        !event.target.closest(interactive)) {
       paint(event.clientX, event.clientY, true);
     }
     gesture = null;
