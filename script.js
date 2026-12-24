@@ -10,9 +10,6 @@ const modalBody = document.getElementById("modalBody");
 const modalIndex = document.getElementById("modalIndex");
 const modalDiscipline = document.getElementById("modalDiscipline");
 const modalMeta = document.getElementById("modalMeta");
-const modalEditToggle = document.getElementById("modalEditToggle");
-const modalEditSave = document.getElementById("modalEditSave");
-const modalEditReset = document.getElementById("modalEditReset");
 
 const projectData = {
   toru: {
@@ -597,8 +594,6 @@ let lastFocusedElement = null;
 let activeProject = null;
 let activeProjectId = null;
 let activeModalCopyIndex = -1;
-let editMode = false;
-const editableFields = [modalIndex, modalKicker, modalTitle, modalBody, modalDiscipline, modalMeta];
 const textEditsKey = "portfolioProjectTextEdits";
 const textEdits = JSON.parse(window.localStorage.getItem(textEditsKey) || "{}");
 
@@ -649,32 +644,7 @@ function getEditKey(projectId, index) {
   return `${projectId}:${image?.src || (image?.editSlot ?? index)}`;
 }
 
-function saveTextEdits() {
-  window.localStorage.setItem(textEditsKey, JSON.stringify(textEdits));
-}
-
-function setEditMode(on) {
-  editMode = on;
-  modal.classList.toggle("is-editing", on);
-  editableFields.forEach((field) => {
-    field.contentEditable = String(on);
-    field.spellcheck = on;
-  });
-  modalEditToggle.textContent = on ? "Editing" : "Edit text";
-  modalEditSave.disabled = !on;
-}
-
-function updateResetState() {
-  if (!activeProjectId || activeModalCopyIndex < 0) {
-    modalEditReset.disabled = true;
-    return;
-  }
-
-  modalEditReset.disabled = !textEdits[getEditKey(activeProjectId, activeModalCopyIndex)];
-}
-
 function renderProjectText(project, copy = project, index = 0) {
-  setEditMode(false);
   const savedCopy = activeProjectId ? textEdits[getEditKey(activeProjectId, index)] : null;
   const hideMeta = activeProjectId === "neoconda";
 
@@ -742,11 +712,10 @@ function renderProjectText(project, copy = project, index = 0) {
     modalBody.append(links);
   }
 
-  updateResetState();
 }
 
 function syncModalTextWithImage() {
-  if (!activeProject || editMode) return;
+  if (!activeProject) return;
 
   const figures = Array.from(modalImages.querySelectorAll(".project-modal__figure"));
   if (!figures.length) return;
@@ -791,7 +760,6 @@ function closeProject() {
   modalLayer.classList.remove("is-open");
   modalLayer.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
-  setEditMode(false);
   activeProject = null;
   activeProjectId = null;
   activeModalCopyIndex = -1;
@@ -813,51 +781,21 @@ modalLayer.addEventListener("click", (event) => {
 
 modalImages.addEventListener("scroll", syncModalTextWithImage);
 
-modalEditToggle.addEventListener("click", () => {
-  setEditMode(!editMode);
-  if (!editMode) return;
-  modalTitle.focus();
-});
-
-modalEditSave.addEventListener("click", () => {
-  if (!activeProjectId || activeModalCopyIndex < 0) return;
-
-  textEdits[getEditKey(activeProjectId, activeModalCopyIndex)] = {
-    index: modalIndex.textContent.trim(),
-    kicker: modalKicker.textContent.trim(),
-    title: modalTitle.textContent.trim(),
-    bodyHtml: modalBody.innerHTML,
-    discipline: modalDiscipline.textContent.trim(),
-    meta: modalMeta.textContent.trim()
-  };
-  saveTextEdits();
-  setEditMode(false);
-  updateResetState();
-});
-
-modalEditReset.addEventListener("click", () => {
-  if (!activeProjectId || activeModalCopyIndex < 0) return;
-
-  delete textEdits[getEditKey(activeProjectId, activeModalCopyIndex)];
-  saveTextEdits();
-  renderProjectText(activeProject, activeProject.images[activeModalCopyIndex]?.copy || activeProject, activeModalCopyIndex);
-});
-
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && modalLayer.classList.contains("is-open")) {
     closeProject();
   }
 
   if (event.key === "Tab" && modalLayer.classList.contains("is-open")) {
-    const focusable = [modalImages, modalEditToggle, modalEditSave, modalEditReset, modalClose].filter((element) => !element.disabled);
+    const focusable = [modalImages, ...modalBody.querySelectorAll("a[href]"), modalClose];
     const currentIndex = focusable.indexOf(document.activeElement);
     if (currentIndex === -1) return;
     if (event.shiftKey && currentIndex <= 0) {
       event.preventDefault();
-      modalImages.focus();
+      modalClose.focus();
     } else if (!event.shiftKey && currentIndex === focusable.length - 1) {
       event.preventDefault();
-      modalClose.focus();
+      modalImages.focus();
     }
   }
 });

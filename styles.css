@@ -529,38 +529,6 @@ body.light-mode .top-nav {
   text-transform: uppercase;
 }
 
-.project-modal__edit-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.project-modal__edit-controls button {
-  min-height: 28px;
-  padding: 0 9px;
-  cursor: pointer;
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid rgba(17, 17, 17, 0.28);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.project-modal__edit-controls button:disabled {
-  cursor: default;
-  opacity: 0.38;
-}
-
-.project-modal.is-editing [contenteditable="true"] {
-  outline: 1px dashed var(--project-accent, #686963);
-  outline-offset: 4px;
-}
-
 .project-modal__copy {
   margin: auto 0;
 }
