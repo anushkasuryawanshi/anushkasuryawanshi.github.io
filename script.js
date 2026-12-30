@@ -811,3 +811,151 @@ window.addEventListener("resize", updateScrollEffects);
 window.addEventListener("load", updateScrollEffects);
 
 updateScrollEffects();
+
+(() => {
+  const title = document.querySelector(".hero-name");
+  const name = title.textContent;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  title.setAttribute("aria-label", name);
+  const letters = [];
+  let gesture = null;
+  let selected = -1;
+  let dx = 0, dy = 0, frame = 0, timer;
+
+  title.replaceChildren(...Array.from(name, character => {
+    if (character === " ") return document.createTextNode(" ");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "name-letter";
+    button.tabIndex = letters.length ? -1 : 0;
+    button.setAttribute("aria-label", "Catch " + character);
+    const ink = document.createElement("span");
+    ink.textContent = character;
+    button.append(ink);
+    letters.push({button, ink, x: 0, y: 0});
+    return button;
+  }));
+
+  function draw() {
+    let moving = false;
+    letters.forEach((letter, i) => {
+      const distance = Math.abs(i - selected);
+      const influence = Math.exp(-distance / 3.5);
+      const follow = reduced.matches || distance === 0 && gesture ? 1 : 0.38 / (1 + distance * .11);
+      const x = dx * influence, y = dy * influence;
+      letter.x += (x - letter.x) * follow;
+      letter.y += (y - letter.y) * follow;
+      moving ||= Math.abs(x - letter.x) + Math.abs(y - letter.y) > .12;
+      letter.ink.style.transform = `translate(${letter.x}px, ${letter.y}px)`;
+    });
+    frame = moving ? requestAnimationFrame(draw) : 0;
+    if (!moving && !gesture && !dx && !dy) {
+      title.classList.remove("caught");
+      letters.forEach(letter => { letter.ink.style.transform = ""; });
+    }
+  }
+
+  function aim(x, y) {
+    dx = x; dy = y;
+    if (!frame) draw();
+  }
+
+  function release() {
+    gesture = null;
+    aim(0, 0);
+  }
+
+  letters.forEach(({button}, index) => {
+    button.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      clearTimeout(timer);
+      selected = index;
+      gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
+      button.setPointerCapture(event.pointerId);
+      title.classList.add("caught");
+      aim(0, -8);
+    });
+    button.addEventListener("pointermove", event => {
+      if (event.pointerId !== gesture?.id) return;
+      aim(66 * Math.tanh((event.clientX - gesture.x) / 66),
+          -8 + 32 * Math.tanh((event.clientY - gesture.y) / 32));
+    });
+    button.addEventListener("lostpointercapture", release);
+    button.addEventListener("keydown", event => {
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      letters[(index + (event.key === "ArrowLeft" ? -1 : 1) + letters.length) % letters.length].button.focus();
+    });
+    button.addEventListener("focus", () => letters.forEach(letter => {
+      letter.button.tabIndex = letter.button === button ? 0 : -1;
+    }));
+    button.addEventListener("click", event => {
+      if (event.detail || gesture) return;
+      clearTimeout(timer);
+      selected = index;
+      title.classList.add("caught");
+      aim(14, -17);
+      timer = setTimeout(release, 420);
+    });
+  });
+})();
+
+(() => {
+  const canvas = hero.querySelector(".hero-contours");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let aimX = 0, aimY = 0, driftX = 0, driftY = 0, frame = 0;
+  let width, height;
+
+  function draw() {
+    frame = 0;
+    driftX += (aimX - driftX) * .14;
+    driftY += (aimY - driftY) * .14;
+    ctx.clearRect(0, 0, width, height);
+    const rows = width < 600 ? 9 : 15;
+    for (let row = 0; row < rows; row++) {
+      const t = row / (rows - 1);
+      ctx.beginPath();
+      ctx.moveTo(-12, height * (.07 + t * .20));
+      ctx.bezierCurveTo(width * (.19 + t * .04) + driftX, height * (.53 + t * .13) + driftY,
+        width * .40, -height * (.23 + t * .08), width * .70, -25);
+      ctx.moveTo(width * .24, height + 24);
+      ctx.bezierCurveTo(width * .58 + driftX, height * (.98 - t * .18) + driftY,
+        width * .83, height * (.98 + t * .16), width + 12, height * (.52 + t * .24));
+      ctx.strokeStyle = 'rgba(222,218,204,' + (.09 + .15 * Math.sin(Math.PI * t)) + ')';
+      ctx.stroke();
+    }
+    if (Math.abs(aimX - driftX) + Math.abs(aimY - driftY) > .15) schedule();
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  function reset() {
+    aimX = aimY = 0;
+    if (reduced.matches) driftX = driftY = 0;
+    schedule();
+  }
+
+  new ResizeObserver(() => {
+    width = hero.clientWidth;
+    height = hero.clientHeight;
+    const scale = Math.min(devicePixelRatio, 2);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    schedule();
+  }).observe(hero);
+  hero.addEventListener("pointermove", event => {
+    if (reduced.matches) return;
+    const rect = hero.getBoundingClientRect();
+    aimX = (event.clientX - rect.left - width / 2) * .12;
+    aimY = (event.clientY - rect.top - height / 2) * .16;
+    schedule();
+  });
+  hero.addEventListener("pointerleave", reset);
+  hero.addEventListener("pointercancel", reset);
+  reduced.addEventListener("change", reset);
+})();
